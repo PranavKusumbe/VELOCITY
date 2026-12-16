@@ -846,25 +846,35 @@ input[type="range"] {
   inset: 0;
   z-index: -1;
 }
+
 .road {
-  background: url(/road3.webp) center 55% / cover;
-  transform-origin: 50% 55%;
-  filter: grayscale(1);
-  transform: scale(calc(1 + var(--speed) * 0.25));
+  background: url(/horizon.webp) center 55% / cover;
+  top: -20%;
+  bottom: -4%;
+  background-position: center 54%;
+  transition: filter 0.55s;
 }
-.rush {
-  transform: scale(calc(1 + var(--phase) * 0.5));
-  opacity: calc((1 - var(--phase)) * var(--speed) * 1.9);
+.mode0 .road {
+  filter: saturate(0.52) hue-rotate(-16deg);
+}
+.mode2 .road {
+  filter: saturate(1.24) contrast(1.09) hue-rotate(-10deg);
+}
+.tarmac {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
 }
 .shade {
-  background:
-    linear-gradient(#060608 2%, #0007 54%, #060606 98%),
-    radial-gradient(
-      ellipse at 50% 86%,
-      color-mix(in srgb, var(--accent) 32%, transparent),
-      transparent 70%
-    );
-  transition: background 0.35s;
+  background: linear-gradient(
+    #060608e8 0%,
+    #0505079c 24%,
+    transparent 42% 51%,
+    #07070977 64%,
+    #060608f0 99%
+  );
 }
 .launch small {
   color: var(--accent);
@@ -1430,5 +1440,299 @@ button:disabled {
   }
   .power {
     margin-bottom: 10px;
+  }
+}
+.launch {
+  padding-top: calc(var(--bar) + 3.5svh);
+  padding-bottom: 2.4svh;
+}
+.launch p {
+  color: #fff;
+  white-space: pre;
+  font: 500 clamp(12px, 1.05vw, 18px) var(--display);
+  letter-spacing: 0.045em;
+  text-shadow: 0 1px 6px #000;
+}
+.cluster {
+  margin: auto 0 1.4svh;
+  gap: 3vw;
+}
+.cluster span {
+  font-size: min(16vw, 15svh);
+  line-height: 1.04;
+}
+.cluster small {
+  margin-bottom: 6px;
+}
+.launch .power {
+  margin-bottom: 2.8vh;
+  width: min(48vw, 560px);
+}
+.launch .hold {
+  margin-bottom: 1.8svh;
+}
+@media (max-width: 650px) {
+  .cluster {
+    gap: 6vw;
+  }
+  .cluster span {
+    font-size: min(21vw, 13svh);
+  }
+  .launch .power {
+    width: 78vw;
+  }
+  .launch p {
+    font-size: 13px;
+  }
+  .cluster b {
+    font-size: 15px;
+  }
+}
+@media (max-height: 620px) and (orientation: landscape) {
+  .launch {
+    padding: 54px 0 3px;
+  }
+  .launch > small:first-of-type {
+    display: none;
+  }
+  .launch p {
+    display: block;
+    margin-top: 4px;
+  }
+  .cluster {
+    margin-bottom: 2px;
+  }
+  .cluster span {
+    font-size: 13svh;
+  }
+  .launch .power {
+    margin-bottom: 5px;
+  }
+  .launch .hold {
+    margin-bottom: 4px;
+    padding: 6px 15px;
+  }
+  .launch small {
+    font-size: 9px;
+  }
+}
+#performance .stickyStage,
+.machine,
+.rig,
+.studio {
+  background: #030303;
+}
+.performanceShot {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  height: 85%;
+  width: 84%;
+  object-fit: contain;
+  object-position: 100% 60%;
+  mask-image: linear-gradient(transparent, #000 12% 83%, transparent);
+}
+.orbitLabel {
+  z-index: 2;
+}
+.plate {
+  display: grid;
+  place-items: center;
+  container-type: size;
+  overflow: hidden;
+}
+.plateInner {
+  width: min(100cqw, 177.68cqh);
+  aspect-ratio: 1672/941;
+  position: relative;
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, black 4% 92%, transparent);
+}
+.plateInner img,
+.hardware,
+.spot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.spot {
+  pointer-events: none;
+}
+.pin {
+  position: absolute;
+  width: clamp(24px, 2vw, 36px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: #080808d9;
+  border: 1px solid var(--lime);
+  font: 500 12px monospace;
+  color: var(--lime);
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px #c6ff001a;
+}
+.pin[aria-pressed="true"],
+.pin:hover {
+  color: black;
+  background: var(--lime);
+  box-shadow: 0 0 0 7px #c6ff0033;
+}
+.wind {
+  animation: wind 1s linear infinite;
+}
+@keyframes wind {
+  to {
+    stroke-dashoffset: -200;
+  }
+}
+.studio1 {
+  background: #a6adb5;
+}
+.studio2 {
+  background: #09070a;
+}
+.display:before {
+  display: none;
+}
+.prints {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, #000 11% 86%, transparent);
+}
+.print {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.print svg {
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(transparent, #000 13% 82%, transparent);
+}
+.light1 {
+  filter: brightness(1.35) contrast(0.9);
+}
+.light2 {
+  filter: brightness(0.77) contrast(1.12) sepia(0.17);
+}
+.studio2 {
+  background: radial-gradient(ellipse, #513827, #090809 73%);
+}
+.studio1 .print svg {
+  mask-image: linear-gradient(transparent, #000 24% 78%, transparent);
+}
+.studio .switch {
+  gap: 5px;
+}
+.studio .switch button {
+  padding: 10px 13px;
+}
+@media (max-width: 850px) {
+  .performanceShot {
+    width: 100%;
+    height: 67%;
+  }
+  .orbitLabel h2 {
+    font-size: 19vw;
+  }
+  .parts {
+    bottom: 3%;
+  }
+  .machine .stage {
+    inset: 34% 0 21%;
+  }
+  .studio .switch button {
+    padding: 8px 10px;
+  }
+  .studio .tools {
+    left: 3%;
+    right: 3%;
+  }
+  .studio .tools .flex {
+    gap: 4px;
+  }
+}
+@media (max-width: 365px) {
+  .studio .switch button {
+    padding: 8px 7px;
+  }
+  .studio .circle {
+    width: 31px;
+    height: 31px;
+  }
+  .machine .stage {
+    top: 38%;
+    bottom: 25%;
+  }
+  .pin {
+    width: 22px;
+  }
+}
+@media (max-height: 620px) and (orientation: landscape) {
+  .machine .stage {
+    inset: 13% 0 24% 40%;
+  }
+}
+@media (max-width: 850px) and (orientation: portrait) {
+  .machine article {
+    width: 100%;
+  }
+  .machine h1 {
+    font-size: clamp(29px, 9vw, 64px);
+  }
+  .machine p {
+    min-height: 0;
+    max-width: 44ch;
+    line-height: 1.44;
+  }
+  .machine .stage {
+    inset: 34% 0 23%;
+  }
+  .machine small {
+    margin-bottom: 10px;
+  }
+  .journey {
+    background: #080808;
+  }
+  .journey img {
+    object-fit: contain;
+    mask-image: linear-gradient(transparent, #000 44% 59%, transparent);
+  }
+  .journey article {
+    bottom: 6%;
+    background: none;
+  }
+}
+@media (max-height: 650px) and (orientation: portrait) {
+  .machine {
+    padding-top: calc(var(--bar) + 14px);
+  }
+  .machine p {
+    font-size: 12px;
+    margin-top: 6px;
+  }
+  .machine .stage {
+    inset: 34% 0 24%;
+  }
+  .parts .switch button {
+    padding: 8px 9px;
+    font-size: 11px;
+  }
+  .launch {
+    min-height: 540px;
+  }
+  .launch .hold {
+    padding: 13px 18px;
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  .performanceShot {
+    mask-image: none;
+  }
+  #performance .stickyStage {
+    background: #000;
   }
 }

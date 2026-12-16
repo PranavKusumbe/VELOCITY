@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { motion, useScroll, useMotionValueEvent } from "framer-motion";
-import { Stage, Next, Caption, Switch, Mask } from "./ui";
+import { Air, Exhibit } from "./Exhibit";
+import { Next, Caption, Switch, Mask } from "./ui";
 const parts = [
   "Exterior body",
   "Monocoque",
@@ -43,16 +44,11 @@ function Assembly() {
           <Caption
             text={
               copy[part] ||
-              "Scroll to separate the V1 into six assemblies, or select a component to inspect it."
+              "Scroll through six assemblies or select a numbered point to inspect it."
             }
           />
         </article>
-        <Stage
-          explode
-          progress={p}
-          part={part}
-          select={(i) => set(i === part ? -1 : i)}
-        />
+        <Exhibit labels={parts} focus={part} change={set} />
         <div className="parts">
           <Switch
             items={["Assembly", ...parts]}
@@ -68,16 +64,12 @@ function Assembly() {
 function Wind() {
   const [speed, setSpeed] = useState(180),
     [wing, setWing] = useState(35),
-    [angle, setAngle] = useState(12),
+    [angle, setAngle] = useState(0),
     [show, toggle] = useState(true);
   return (
     <section className="split lab">
       <div className="rig">
-        <Stage
-          air={show ? speed : 0}
-          angle={(angle * Math.PI) / 180}
-          wing={wing / 100}
-        />
+        <Air {...{ speed, angle, show, wing }} />
       </div>
       <article>
         <small>02 / Aerodynamics</small>
@@ -86,9 +78,8 @@ function Wind() {
         </h2>
         {(
           [
-            ["Air speed", speed, setSpeed, 20, 420, " km/h"],
+            ["Air speed", speed, setSpeed, 20, 280, " km/h"],
             ["Active wing", wing, setWing, 0, 100, "%"],
-            ["View angle", angle, setAngle, -90, 90, "°"],
           ] as const
         ).map(([label, n, set, min, max, u]) => (
           <label key={label}>
@@ -106,6 +97,11 @@ function Wind() {
             />
           </label>
         ))}
+        <Switch
+          items={["Side", "Three-quarter"]}
+          index={angle}
+          onChange={setAngle}
+        />
         <label>
           <input
             type="checkbox"
@@ -232,8 +228,12 @@ function Battery() {
   return (
     <section className="split lab">
       <div className="rig">
-        <Stage battery={index} angle={0.48} select={set} />
-        <i className="charge" />
+        <Exhibit
+          pack
+          labels={["Enclosure", "Modules", "Cooling", "Electrical"]}
+          focus={index}
+          change={set}
+        />
       </div>
       <article>
         <small>04 / Battery</small>
@@ -249,7 +249,7 @@ function Battery() {
           text={
             [
               "A shallow enclosure protects the modules and joins the pack to the floor.",
-              "Sixteen modules sit in two parallel banks, leaving room for a central electrical connection.",
+              "Battery modules sit in two parallel banks, leaving room for a central electrical connection.",
               "Coolant loops pass over each pair of modules to carry heat out of the pack.",
               "A central high-voltage bus connects the two banks to the four motor inverters.",
             ][index]

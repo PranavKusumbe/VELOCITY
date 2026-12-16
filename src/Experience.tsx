@@ -5,20 +5,21 @@ import {
   useReducedMotion,
   useScroll,
   useMotionValueEvent,
-  useTransform,
   useInView,
   AnimatePresence,
 } from "framer-motion";
 import { ChevronsUp } from "lucide-react";
 import { Next, Caption, Mask } from "./ui";
 import { Explore } from "./Cabin";
-const modes = ["Urban", "Sport", "Track"];
+import { track, profiles, advance } from "./road";
+const modes = profiles.map((p) => p.name);
 function Launch() {
   const [mode, set] = useState(1),
     held = useRef(false),
     speed = useRef(0),
     timer = useRef(0),
-    phase = useRef(0);
+    distance = useRef(0),
+    canvas = useRef<HTMLCanvasElement>(null);
   const root = useRef<HTMLElement>(null),
     meter = useRef<HTMLSpanElement>(null),
     time = useRef<HTMLElement>(null),
@@ -58,47 +59,46 @@ function Launch() {
     window.addEventListener("keydown", down);
     window.addEventListener("keyup", up);
     window.addEventListener("blur", release);
+    const road = track(canvas.current!);
+    const profile = profiles[mode];
+    let dirty = true;
+    const resize = new ResizeObserver(() => {
+      road.resize();
+      dirty = true;
+    });
+    resize.observe(canvas.current!);
     let last = performance.now(),
       frame = 0;
     const run = (now: number) => {
-      const dt = Math.min((now - last) / 1000, 0.06);
+      const dt = Math.max(0, Math.min((now - last) / 1000, 0.12));
       last = now;
-      const limit = [160, 320, 420][mode],
-        rate = [19, 37, 55.56][mode];
-      let s = speed.current;
-      if (held.current) {
-        timer.current += dt;
-        s =
-          s > limit
-            ? Math.max(limit, s - 48 * dt)
-            : Math.min(
-                limit,
-                s + dt * rate * Math.max(0.22, 1 - Math.max(0, s - 100) / 400),
-              );
-      } else s = Math.max(0, s - dt * (25 + s * 0.12));
+      const before = speed.current;
+      const s = advance(before, dt, mode, held.current);
+      if (held.current && s > before) timer.current += dt;
       speed.current = s;
-      const pct = held.current
-        ? Math.round(
-            [45, 77, 100][mode] * Math.min(1, 1.3 - (s / limit) * 0.42),
-          )
-        : 0;
+      if (!reduced) distance.current += ((before + s) * dt) / 7.2;
+      if (dirty || (!reduced && (s > 0 || before > 0))) {
+        road.draw(distance.current, s, profile.accent);
+        dirty = false;
+      }
+      const pct =
+        held.current && s <= profile.limit
+          ? Math.round(profile.output * (1 - 0.68 * (s / profile.limit) ** 6))
+          : 0;
       if (meter.current && power.current && time.current && root.current) {
         meter.current.textContent = String(Math.round(s)).padStart(3, "0");
         time.current.textContent = timer.current.toFixed(2) + " s";
         power.current.textContent = pct + "%";
         const style = root.current.style;
-        style.setProperty("--speed", String(s / 420));
+        style.setProperty("--speed", String(s / 280));
         style.setProperty("--power", pct + "%");
-        if (!reduced) {
-          phase.current = (phase.current + (dt * s) / 190) % 1;
-          style.setProperty("--phase", String(phase.current));
-        }
       }
       frame = requestAnimationFrame(run);
     };
     frame = requestAnimationFrame(run);
     return () => {
       cancelAnimationFrame(frame);
+      resize.disconnect();
       window.removeEventListener("keydown", down);
       window.removeEventListener("keyup", up);
       window.removeEventListener("blur", release);
@@ -108,12 +108,10 @@ function Launch() {
     <section
       ref={root}
       className={"launch mode" + mode}
-      style={
-        { "--accent": ["#86deff", "#c6ff00", "#ff5134"][mode] } as CSSProperties
-      }
+      style={{ "--accent": profiles[mode].accent } as CSSProperties}
     >
       <div className="road" />
-      <div className="road rush" />
+      <canvas ref={canvas} className="tarmac" aria-hidden="true" />
       <div className="shade" />
       <small>V1 / Launch simulation</small>
       <h1 className="sr-only">Beyond speed</h1>
@@ -129,11 +127,10 @@ function Launch() {
       </LayoutGroup>
       <Caption
         text={
-          [
-            "Quiet response for city streets.",
-            "Sharper response for the open road.",
-            "Full output. Closed circuit.",
-          ][mode]
+          profiles[mode].limit +
+          " km/h limit   ·   0–100 in " +
+          profiles[mode].hundred.toFixed(1) +
+          " s"
         }
       />
       <div className="cluster">
@@ -183,7 +180,7 @@ function Journey() {
       offset: ["start start", "end end"],
     });
   const [i, set] = useState(0),
-    scale = useTransform(p, [0, 0.33, 0.66, 1], [1, 1.17, 1, 1.17]);
+    scenes = ["alpine", "city", "rear"];
   useMotionValueEvent(p, "change", (v) => set(Math.min(2, Math.floor(v * 3))));
   return (
     <section className="long" ref={ref}>
@@ -191,8 +188,8 @@ function Journey() {
         <AnimatePresence>
           <motion.img
             key={i}
-            style={{ scale }}
-            src={"/road" + i + ".webp"}
+
+            src={"/" + scenes[i] + ".webp"}
             alt=""
             loading="lazy"
             initial={{ opacity: 0 }}
@@ -204,7 +201,7 @@ function Journey() {
         <article>
           <small>03 / On the road — 0{i + 1}</small>
           <h2 key={i}>
-            <Mask>{["Alpine pass", "City lights", "Desert run"][i]}</Mask>
+            <Mask>{["Alpine pass", "City lights", "After dark"][i]}</Mask>
           </h2>
         </article>
       </div>

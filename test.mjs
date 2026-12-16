@@ -10,7 +10,9 @@ try {
     executablePath: process.env.BROWSER_PATH,
     args: process.env.BROWSER_ARGS ? JSON.parse(process.env.BROWSER_ARGS) : [],
   });
-  const p = await b.newPage({ reducedMotion: "reduce" });
+  const p = await b.newPage({
+    reducedMotion: browser === "firefox" ? "reduce" : "no-preference",
+  });
   p.setDefaultTimeout(15000);
   const errors = [];
   p.on("pageerror", (err) => {

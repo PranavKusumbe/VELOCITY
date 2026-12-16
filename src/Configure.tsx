@@ -9,7 +9,8 @@ import {
   Check,
   MoveHorizontal,
 } from "lucide-react";
-import { Stage, Switch } from "./ui";
+import { Studio } from "./Studio";
+import { Switch } from "./ui";
 import { Cabin, lamps } from "./Cabin";
 import { paints } from "./colors";
 const finishes = [
@@ -67,7 +68,7 @@ export default function Configure() {
     { paint, rim, trim, light, studio, telemetry, audio } = car;
   const [panel, setPanel] = useState(0),
     [inside, view] = useState(false),
-    [angle, rotate] = useState(0.62),
+    [angle, rotate] = useState(1),
     [zoom, scale] = useState(1),
     [pan, move] = useState(0);
   const [message, notify] = useState(""),
@@ -105,12 +106,13 @@ export default function Configure() {
   }
   function choose(n: number) {
     setPanel(n);
-    if (n < 3) camera(n === 2);
+    if (n < 4) camera(n === 2);
+    if (n === 1) rotate(2);
   }
   function reset(c: Config) {
     change(c);
     camera(false);
-    rotate(0.62);
+    rotate(1);
     setPanel(0);
   }
   async function share() {
@@ -141,7 +143,7 @@ export default function Configure() {
             aria-label="Reset camera"
             onClick={() => {
               camera(inside);
-              rotate(0.62);
+              rotate(1);
             }}
           >
             <RotateCcw size={17} />
@@ -149,7 +151,7 @@ export default function Configure() {
         </div>
         <motion.div
           className="display"
-          aria-label={inside ? "Interior panorama" : "Rotating V1 model"}
+          aria-label={inside ? "Interior panorama" : "V1 photo gallery"}
           tabIndex={0}
           role="group"
           onPointerDown={(e) => {
@@ -167,7 +169,7 @@ export default function Configure() {
                   Math.min(50 * (zoom - 1), initial.current + d * 100),
                 ),
               );
-            else rotate(initial.current + d * 5.5);
+            else rotate((initial.current - Math.round(d * 3) + 8) % 4);
           }}
           onKeyDown={(e) => {
             const d =
@@ -181,14 +183,14 @@ export default function Configure() {
                     Math.max(-50 * (zoom - 1), pan + d * 5),
                   ),
                 );
-              else rotate(angle + d * 0.22);
+              else rotate((angle + d + 4) % 4);
             }
           }}
         >
           {inside ? (
             <Cabin trim={trim} light={light} zoom={zoom} pan={pan} />
           ) : (
-            <Stage {...{ paint, rim, studio, angle, zoom }} />
+            <Studio {...{ paint, rim, studio, angle, zoom }} />
           )}
         </motion.div>
         <div className="tools">
@@ -212,9 +214,9 @@ export default function Configure() {
           </div>
           {!inside ? (
             <Switch
-              items={["Front", "Side", "Rear"]}
-              index={[Math.PI / 2, 0, -Math.PI / 2].indexOf(angle)}
-              onChange={(i) => rotate([Math.PI / 2, 0, -Math.PI / 2][i])}
+              items={["Front", "Hero", "Side", "Rear"]}
+              index={angle}
+              onChange={(i) => rotate(i)}
             />
           ) : (
             <small>{trims[trim]}</small>
@@ -222,7 +224,7 @@ export default function Configure() {
         </div>
         <span className="hint">
           <MoveHorizontal size={15} />
-          {inside ? "Zoom in to pan" : "Drag to rotate"}
+          {inside ? "Zoom in to pan" : "Swipe or drag for angles"}
         </span>
       </div>
       <aside className="options" data-lenis-prevent>

@@ -13,7 +13,7 @@ import {
   useMotionTemplate,
 } from "framer-motion";
 import { ArrowDown, ArrowLeft, ArrowRight } from "lucide-react";
-import { Next, Stage, Mask } from "./ui";
+import { Next, Mask } from "./ui";
 function Sound() {
   const audio = useRef<AudioContext | null>(null),
     [on, set] = useState(false);
@@ -54,7 +54,7 @@ function Sound() {
 const stats = [
   ["1,900", "HP", "Peak power"],
   ["1.8", "s", "0–100 km/h"],
-  ["420", "km/h", "Top speed"],
+  ["280", "km/h", "Top speed"],
   ["650", "km", "Range"],
 ];
 function Hero() {
@@ -163,7 +163,19 @@ function Orbit() {
           </h2>
           <p>{t}</p>
         </div>
-        <Stage orbit progress={p} />
+        <AnimatePresence>
+          <motion.img
+            className="performanceShot"
+            key={index}
+            alt="V1 studio portrait"
+            loading="lazy"
+            src={"/" + ["front", "v1", "profile", "rear"][index] + ".webp"}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4 }}
+          />
+        </AnimatePresence>
         <motion.div className="meter" style={{ scaleX: p }} />
       </div>
     </section>
@@ -175,35 +187,35 @@ const details = [
     "A single white blade traces each fender. The light sits flush with the body to keep the nose clean.",
     42,
     61,
-    3,
+    1.5,
   ],
   [
     "Carbon weave",
     "The exposed carbon splitter directs air around the front wheels and under the floor.",
     30,
     76,
-    3.5,
+    1.65,
   ],
   [
     "Turbine wheels",
     "Swept spokes draw cooling air past the lime brake calipers.",
     59,
     63,
-    2,
+    1.45,
   ],
   [
     "Light signature",
     "One continuous red line spans the rear, marking the full width of the V1.",
     75,
     55,
-    2,
+    1.45,
   ],
   [
     "Active wing",
     "The wing lifts into the airstream under braking, then settles back into the rear deck.",
     75,
     47,
-    2.6,
+    1.6,
   ],
 ] as const;
 function Details() {
@@ -219,7 +231,10 @@ function Details() {
             src={i < 3 ? "/v1.webp" : "/rear.webp"}
             alt={title}
             loading="lazy"
-            style={{ transformOrigin: x + "% " + y + "%" }}
+            style={{
+              objectPosition: x + "% " + y + "%",
+              transformOrigin: x + "% " + y + "%",
+            }}
             initial={{ scale: z + 0.3, clipPath: "inset(0 65% 0 0)" }}
             animate={{ scale: z, clipPath: "inset(0 0% 0 0)" }}
             exit={{ opacity: 0, transition: { duration: 0.15 } }}
