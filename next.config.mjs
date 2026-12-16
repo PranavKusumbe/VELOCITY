@@ -1,0 +1,1 @@
+export default {images:{qualities:[75,90,95]},async redirects(){return [{source:'/engineering',destination:'/design',permanent:true}]}}

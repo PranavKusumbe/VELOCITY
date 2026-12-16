@@ -1,1 +1,1 @@
-{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
+{"framework":"nextjs","buildCommand":"npm run build && if [ \"$VERCEL_ENV\" = preview ]; then npm test; fi","outputDirectory":".next"}

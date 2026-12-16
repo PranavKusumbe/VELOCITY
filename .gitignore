@@ -1,3 +1,7 @@
 node_modules
-dist
+.next
 .vercel
+public/videos/*.mp4
+*.tsbuildinfo
+next-env.d.ts
+reviews/
