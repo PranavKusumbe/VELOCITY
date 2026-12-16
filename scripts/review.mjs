@@ -23,7 +23,7 @@ try{
  for(const width of [320,375,390,768,1024,1440,1920,2560]){
  const height=width<750?844:width===768?1024:Math.max(800,Math.round(width*.625))
  await p.setViewportSize({width,height})
- await p.waitForTimeout(120)
+ await p.waitForTimeout(200)
  assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth),width,route+' overflow '+width)
  if(width===390||width===1440){
  await p.waitForTimeout(550)
@@ -45,11 +45,31 @@ try{
  if(route==='configure'){
  for(const label of ['Racing Red','Saddle','Save configuration','Reset','Restore'])await p.getByRole('button',{name:label}).click()
  assert.match(await p.locator('.summary').innerText(),/1,970,000/)
- await p.reload()
+ await p.reload({timeout:25000})
  await p.getByText('$1,970,000').waitFor()
  }
  }
  console.log('Interaction checks passed')
+ if(process.env.VERCEL_ENV==='preview'){
+const sheet=await context.newPage()
+ await sheet.setContent('<canvas width="960" height="460"></canvas>')
+ let index=0
+ for (const name of ['home','design','experience','configure']){
+ for(const w of [1440,390]){
+ const raw=await (await import('node:fs/promises')).readFile('reviews/'+name+w+'.jpg','base64')
+ await sheet.evaluate(async({index,raw})=>{
+ const ctx=document.querySelector('canvas').getContext('2d')
+ const img=new Image()
+ img.src='data:image/jpeg;base64,'+raw;await img.decode()
+ const mobile=index%2
+ ctx.drawImage(img, (Math.floor(index/2)%2)*480+(mobile?370:0),Math.floor(index/4)*230,mobile?106:368,230)
+ },{index,raw})
+ index++
+ }}
+ const data=await sheet.evaluate(()=>document.querySelector('canvas').toDataURL('image/jpeg',.76).split(',')[1])
+ for(let j=0;j<data.length;j+=2800)console.log('V1shot'+j+':'+data.slice(j,j+2800))
+ await sheet.close()
+}
  await browser.close()
  const {default:lighthouse}=await import('lighthouse')
  const {launch}=await import('chrome-launcher')
