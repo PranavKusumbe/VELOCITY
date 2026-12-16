@@ -158,3 +158,12 @@ footer{flex-direction:column;align-items:start}
 }
 @media(max-height:550px) and (orientation:landscape){.hero{min-height:410px}.heroTitle{top:17%}.heroTitle h1{font-size:9svh}.actions{bottom:3%}.slider{left:auto}.slider span{display:none}.heroTitle p{font-size:15px}.hero img{object-position:center 65%}.preview{position:relative;top:0;height:72svh}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important;clip-path:none!important}}
+
+@media(max-aspect-ratio: 9/16){
+.hero picture img{object-fit:contain!important;mask-image:linear-gradient(transparent,black 16%,black 80%,transparent);background:#141820}
+.hero{background:linear-gradient(#15202f,#0a0a0a 85%)}
+}
+@media(prefers-reduced-motion:reduce){
+main>div,.heroTitle p{opacity:1!important}
+h1>span{transform:none!important}
+}

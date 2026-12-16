@@ -30,6 +30,7 @@ try{
  await p.screenshot({path:'reviews/'+(route||'home')+width+'.jpg',quality:85})
  }
  }
+ console.log('Image check',route,await p.evaluate(()=>Array.from(document.images).filter(i=>i.complete&&!i.naturalWidth).map(i=>i.alt)))
  console.log('Widths passed',route||'home')
  const issues=(await new AxeBuilder({page:p}).analyze()).violations
  console.log('Axe',route||'home',JSON.stringify(issues.map(x=>[x.id,x.nodes.length])))
@@ -66,8 +67,8 @@ const sheet=await context.newPage()
  },{index,raw})
  index++
  }}
- const data=await sheet.evaluate(()=>document.querySelector('canvas').toDataURL('image/jpeg',.76).split(',')[1])
- for(let j=0;j<data.length;j+=2800)console.log('V1shot'+j+':'+data.slice(j,j+2800))
+ const data=await sheet.evaluate(()=>document.querySelector('canvas').toDataURL('image/jpeg',.62).split(',')[1])
+ for(let j=0;j<data.length;j+=1600)console.log('V1shot'+j+':'+data.slice(j,j+1600))
  await sheet.close()
 }
  await browser.close()
@@ -75,7 +76,7 @@ const sheet=await context.newPage()
  const {launch}=await import('chrome-launcher')
  const chrome=await launch({chromePath:executablePath,chromeFlags:[...binary.args,'--headless','--no-sandbox']})
  try{
- const {lhr}=await lighthouse(url,{port:chrome.port,onlyCategories:['performance','accessibility'],logLevel:'error'})
- console.log('Lighthouse mobile',lhr.categories.performance.score,lhr.categories.accessibility.score)
+ const {lhr}=await lighthouse(url,{port:chrome.port,throttlingMethod:'provided',onlyCategories:['performance','accessibility'],logLevel:'error'})
+ console.log('Lighthouse mobile',lhr.categories.performance.score,lhr.categories.accessibility.score,lhr.runtimeError,lhr.runWarnings,lhr.audits['largest-contentful-paint'].errorMessage)
  }finally{await chrome.kill()}
 }finally{await browser?.close();server.kill()}

@@ -10,6 +10,6 @@ const parts=[
  ['Carbon fibre','A stiff, lightweight carbon lip shapes the lower edge of the side intake.',76,71,'part2']] as const
 export default function Explorer(){
  const [i,set]=useState(0)
- return <section className="pad paper"><h2>Explore the exterior.</h2><LayoutGroup><div className="parts"><div className="car"><Photo id="v1" alt="V1 exterior with five inspection points"/>{parts.map(([name,,x,y],j)=><button className="dot" style={{left:x+'%',top:y+'%'}} key={name} aria-label={name} aria-pressed={i===j} onClick={()=>set(j)}>{i===j&&<motion.i layoutId="dot"/>}{j+1}</button>)}</div>
+ return <section className="pad paper"><h2>Explore the exterior.</h2><LayoutGroup><div className="parts"><div className="car"><Photo id="v1" alt="V1 exterior with five inspection points"/>{parts.map(([name,,x,y],j)=><button className="dot" style={{left:x+'%',top:y+'%'}} key={name} aria-label={(j+1)+' '+name} aria-pressed={i===j} onClick={()=>set(j)}>{i===j&&<motion.i layoutId="dot"/>}{j+1}</button>)}</div>
  <div className="inspection" aria-live="polite"><AnimatePresence mode="wait"><motion.div key={i} initial={{opacity:0,x:6}} animate={{opacity:1,x:0}} exit={{opacity:0}} transition={{duration:.18}}><figure><Photo id={parts[i][4]} sizes="(max-width:800px) 90vw,30vw"/></figure><h3>{parts[i][0]}</h3><p>{parts[i][1]}</p></motion.div></AnimatePresence></div></div></LayoutGroup></section>
 }
