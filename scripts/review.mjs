@@ -1,5 +1,5 @@
 import {spawn} from 'node:child_process'
-import {mkdir,writeFile} from 'node:fs/promises'
+import {mkdir} from 'node:fs/promises'
 import {chromium} from 'playwright-core'
 import binary from '@sparticuz/chromium'
 import {AxeBuilder} from '@axe-core/playwright'
@@ -35,8 +35,20 @@ try{
  const issues=(await new AxeBuilder({page:p}).analyze()).violations
  console.log('Axe',route||'home',JSON.stringify(issues.map(x=>[x.id,x.nodes.length])))
  await p.setViewportSize({width:1440,height:900})
+ if(!route){
+ await p.setViewportSize({width:375,height:812})
+ await p.getByRole('button',{name:'Menu'}).click()
+ await p.locator('.drawer').getByText('Experience').waitFor()
+ await p.keyboard.press('Escape')
+ await p.getByRole('button',{name:'Next photograph'}).click()
+ await p.getByAltText('V1 in the city at night').waitFor()
+ }
  if(route==='design'){await p.locator('.dot').last().click();await p.getByRole('heading',{name:'Carbon fibre'}).waitFor()}
  if(route==='experience'){
+ for(const label of ['Urban','Sport','Track']){
+ await p.getByRole('button',{name:label,exact:true}).click()
+ assert.match(await p.locator('.details').innerText(),new RegExp({Urban:120,Sport:220,Track:280}[label]+' km/h'))
+ }
  await p.getByText('Track',{exact:true}).click()
  const pedal=p.locator('.hold')
  await pedal.scrollIntoViewIfNeeded();await pedal.focus();await p.keyboard.down('Space');await wait(900)
@@ -51,32 +63,13 @@ try{
  }
  }
  console.log('Interaction checks passed')
- if(process.env.VERCEL_ENV==='preview'){
-const sheet=await context.newPage()
- await sheet.setContent('<canvas width="960" height="460"></canvas>')
- let index=0
- for (const name of ['home','design','experience','configure']){
- for(const w of [1440,390]){
- const raw=await (await import('node:fs/promises')).readFile('reviews/'+name+w+'.jpg','base64')
- await sheet.evaluate(async({index,raw})=>{
- const ctx=document.querySelector('canvas').getContext('2d')
- const img=new Image()
- img.src='data:image/jpeg;base64,'+raw;await img.decode()
- const mobile=index%2
- ctx.drawImage(img, (Math.floor(index/2)%2)*480+(mobile?370:0),Math.floor(index/4)*230,mobile?106:368,230)
- },{index,raw})
- index++
- }}
- const data=await sheet.evaluate(()=>document.querySelector('canvas').toDataURL('image/jpeg',.62).split(',')[1])
- for(let j=0;j<data.length;j+=1600)console.log('V1shot'+j+':'+data.slice(j,j+1600))
- await sheet.close()
-}
  await browser.close()
  const {default:lighthouse}=await import('lighthouse')
  const {launch}=await import('chrome-launcher')
  const chrome=await launch({chromePath:executablePath,chromeFlags:[...binary.args,'--headless','--no-sandbox']})
  try{
  const {lhr}=await lighthouse(url,{port:chrome.port,throttlingMethod:'provided',onlyCategories:['performance','accessibility'],logLevel:'error'})
- console.log('Lighthouse mobile',lhr.categories.performance.score,lhr.categories.accessibility.score,lhr.runtimeError,lhr.runWarnings,lhr.audits['largest-contentful-paint'].errorMessage)
+ console.log('Lighthouse mobile',lhr.categories.performance.score,lhr.categories.accessibility.score,lhr.runtimeError,lhr.runWarnings)
+ for(const key of ['first-contentful-paint','largest-contentful-paint','speed-index','total-blocking-time','cumulative-layout-shift'])console.log('Metric',key,lhr.audits[key]?.displayValue,lhr.audits[key]?.errorMessage)
  }finally{await chrome.kill()}
 }finally{await browser?.close();server.kill()}

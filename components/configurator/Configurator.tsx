@@ -4,7 +4,7 @@ import {AnimatePresence,motion} from 'framer-motion'
 import {Check,Link2} from 'lucide-react'
 import {initial,useConfig,decode,encode,Build} from '../../store/config'
 import Photo from '../media/Photo'
-const finishes=['Titanium Silver','Racing Red'],seats=['Graphite','Saddle'],angles=['Three-quarter','Front','Side','Rear','Interior']
+const finishes=['Titanium Silver','Racing Red'],seats=['Graphite','Saddle'],angles=['Front ¾','Front','Side','Rear ¾','Interior']
 const key='velocity.v1.saved'
 export default function Configurator(){
  const build=useConfig(),{paint,seat,angle}=build

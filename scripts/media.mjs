@@ -1,11 +1,11 @@
-import {writeFile,mkdir,rename,rm} from 'node:fs/promises'
+import {writeFile,mkdir,rm} from 'node:fs/promises'
 import {execFileSync} from 'node:child_process'
 import ffmpeg from '@ffmpeg-installer/ffmpeg'
 await mkdir('public/videos',{recursive:true})
 for(const [name,id] of [['road',52453],['dusk',52455]]){
  const src='.'+name+'.mp4'
  try{
- const r=await fetch('https://assets.mixkit.co/videos/'+id+'/'+id+'-1080.mp4',{signal:AbortSignal.timeout(30000)})
+ const r=await fetch('https://assets.mixkit.co/videos/'+id+'/'+id+'-1080.mp4',{signal:AbortSignal.timeout(60000)})
  if(!r.ok) throw Error('Source status '+r.status)
  await writeFile(src,Buffer.from(await r.arrayBuffer()))
  for(const w of [960,1920]){

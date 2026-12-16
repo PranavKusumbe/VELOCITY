@@ -167,3 +167,21 @@ footer{flex-direction:column;align-items:start}
 main>div,.heroTitle p{opacity:1!important}
 h1>span{transform:none!important}
 }
+
+/* Fit the full wheelbase on landscape tablets and short panoramic displays. */
+@media(min-aspect-ratio:1001/1000) and (max-aspect-ratio: 31/20){
+ .hero{background:linear-gradient(#19202c,#0a0a0a 90%)}
+ .hero img{object-fit:contain!important;mask-image:linear-gradient(transparent,black 20%,black 79%,transparent)}
+ .heroTitle{top:17%}
+}
+@media(min-aspect-ratio: 19/10){
+ .hero img{object-position:50% 88%}
+ .heroTitle{top:14%}
+ .heroTitle h1{font-size:10svh}
+}
+@media(min-aspect-ratio: 5/2){
+ .hero img{object-fit:contain!important;mask-image:linear-gradient(90deg,transparent,black 15%,black 85%,transparent)}
+}
+@media(max-width:370px){
+ .actions .pill{padding:0 12px}
+}
