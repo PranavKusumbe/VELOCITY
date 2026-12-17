@@ -49,7 +49,9 @@ export default function Design() {
           </section>
         ))}
       </div>
-      <Story inside />
+      <div id="interior">
+        <Story inside />
+      </div>
       <div className="pad text-center">
         <Action href="/experience">Experience the V1</Action>
       </div>
