@@ -85,14 +85,12 @@ try {
       await p.setViewportSize({ width: 375, height: 812 });
       await p.getByRole("button", { name: "Next photograph" }).click();
       await p.getByAltText("V1 in the city at night").waitFor();
-      await p
-        .locator(".story")
-        .evaluate((el) =>
-          window.scrollTo({
-            top: el.offsetTop + (el.offsetHeight - innerHeight) * 0.51,
-            behavior: "instant",
-          }),
-        );
+      await p.locator(".story").evaluate((el) =>
+        window.scrollTo({
+          top: el.offsetTop + (el.offsetHeight - innerHeight) * 0.51,
+          behavior: "instant",
+        }),
+      );
       await p.getByRole("heading", { name: "Low by design" }).waitFor();
       await p.waitForFunction(
         () =>
@@ -101,6 +99,56 @@ try {
       );
       await p.locator(".stats").scrollIntoViewIfNeeded();
       await p.getByText("1,900", { exact: false }).waitFor();
+      const preview = p.locator(".design-preview");
+      for (const width of [320, 390, 768, 1440]) {
+        await p.setViewportSize({ width, height: width < 701 ? 844 : 960 });
+        await preview.evaluate((el) =>
+          el.scrollIntoView({ block: "center", behavior: "instant" }),
+        );
+        await p.waitForFunction(() =>
+          Array.from(document.querySelectorAll(".design-pair img")).every(
+            (img) => img.complete && img.naturalWidth > 0,
+          ),
+        );
+        const rects = await preview
+          .locator("figure")
+          .evaluateAll((els) =>
+            els.map((el) => el.getBoundingClientRect().toJSON()),
+          );
+        assert.equal(rects.length, 2);
+        const [a, b] = rects;
+        assert.ok(
+          Math.abs(a.width - b.width) < 1 && Math.abs(a.height - b.height) < 1,
+        );
+        assert.ok(
+          width <= 700
+            ? a.left === b.left && a.bottom < b.top
+            : a.top === b.top && a.right < b.left,
+        );
+        if (width === 390 || width === 1440) {
+          await wait(950);
+          const shot = await preview.screenshot({
+            type: "jpeg",
+            quality: 88,
+            path: "reviews/design-preview-" + width + ".jpg",
+          });
+          if (process.env.VERCEL_GIT_COMMIT_REF === "v1-paired-imagery") {
+            const sharp = (await import("sharp")).default;
+            const data = (
+              await sharp(shot)
+                .resize(width === 390 ? 245 : 660)
+                .jpeg({ quality: 72 })
+                .toBuffer()
+            ).toString("base64");
+            for (let i = 0; i < data.length; i += 1600)
+              console.log(
+                "FRAME" + width + "-" + i + ":" + data.slice(i, i + 1600),
+              );
+            await wait(50);
+          }
+        }
+      }
+      console.log("Design gallery aligned and loaded");
     }
     if (route === "design") {
       await p.waitForFunction(

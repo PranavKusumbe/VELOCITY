@@ -1,5 +1,6 @@
+import DesignPreview from "../components/product/DesignPreview";
 import Hero from "../components/product/Hero";
-import { Story, Stats, Detail } from "../components/product/Story";
+import { Story, Stats } from "../components/product/Story";
 import Photo from "../components/media/Photo";
 import Action from "../components/ui/Action";
 export default function Page() {
@@ -20,13 +21,7 @@ export default function Page() {
       </section>
       <Story />
       <Stats />
-      <section className="paper pair pad">
-        <Detail id="part0" alt="LED light blade" />
-        <div>
-          <Detail id="part2" alt="Carbon fibre air channel" />
-          <Action href="/design">Design &amp; engineering</Action>
-        </div>
-      </section>
+      <DesignPreview />
       <section className="end">
         <Photo id="rear" alt="V1 rear wing" fit />
         <h2>Every detail has a purpose.</h2>
