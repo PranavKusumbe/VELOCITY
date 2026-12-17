@@ -1,0 +1,24 @@
+name: VELOCITY live browser review
+on:
+  push:
+    branches: [v1-browser-review]
+permissions: {}
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Audit the live homepage in Chrome
+        run: |
+          npm install --no-audit --no-fund lighthouse@13.8.0
+          export CHROME_PATH=$(which google-chrome)
+          for device in mobile desktop; do
+            options=()
+            if [ "$device" = desktop ]; then options+=(--preset=desktop); fi
+            npx lighthouse https://velocity-ecru-nine.vercel.app/ --quiet --chrome-flags="--headless --no-sandbox" --only-categories=performance,accessibility,best-practices,seo --output=json --output-path=report.json "${options[@]}"
+            echo "$device"
+            node -e 'const report=require("./report.json"); console.log("Scores",Object.values(report.categories).map(c=>[c.id,c.score])); for(const id of ["first-contentful-paint","largest-contentful-paint","speed-index","total-blocking-time","cumulative-layout-shift"])console.log(id,report.audits[id].displayValue,report.audits[id].errorMessage); console.log(report.runWarnings)'
+          done
