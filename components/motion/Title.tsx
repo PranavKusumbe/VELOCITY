@@ -1,5 +1,5 @@
 "use client";
-import { m as motion } from "framer-motion";
+import { motion } from "framer-motion";
 export default function Title({ children }: { children: string }) {
   return (
     <h1 className="overflow-hidden">

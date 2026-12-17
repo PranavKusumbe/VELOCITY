@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { ArrowDown, ChevronLeft, ChevronRight } from "lucide-react";
-import { AnimatePresence, m as motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { getImageProps } from "next/image";
 import Photo from "../media/Photo";
 import Action from "../ui/Action";

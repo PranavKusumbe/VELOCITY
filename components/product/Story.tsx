@@ -1,6 +1,6 @@
 "use client";
 import {
-  m as motion,
+  motion,
   useScroll,
   useTransform,
   useSpring,
