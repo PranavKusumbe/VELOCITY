@@ -1,3 +1,3 @@
-'use client'
-import {motion} from 'framer-motion'
-export default function Template({children}:{children:React.ReactNode}){return <motion.div initial={{opacity:.8}} animate={{opacity:1}} transition={{duration:.32}}>{children}</motion.div>}
+export default function Template({ children }: { children: React.ReactNode }) {
+  return <div className="page-entry">{children}</div>;
+}
